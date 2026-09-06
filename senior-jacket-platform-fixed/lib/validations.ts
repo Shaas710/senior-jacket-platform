@@ -233,22 +233,49 @@ export const createOrderSchema = z.object({
   | هل يريد صورة إضافية؟
   |--------------------------------------------------------------------------
   */
+wantsExtraImage: z.boolean().default(false),
 
-  wantsExtraImage: z.boolean().default(false),
+extraImages: z
+  .array(
+    z.object({
+      source: z.enum(["BARCODE", "EXTERNAL"]),
+      imageCode: z
+        .string()
+        .max(100)
+        .optional()
+        .nullable(),
+      imageUrl: z
+        .string()
+        .optional()
+        .nullable(),
+      placement: z.string().max(100),
+    })
+  )
+  .default([]),
 
-  extraImageUrl: z
-    .string()
-    .optional()
-    .nullable(),
+extraImageUrl: z
+  .string()
+  .optional()
+  .nullable(),
 
-  extraImageSource: z.enum(["BARCODE", "EXTERNAL"]).optional().nullable(),
-  extraImageCode: z.string().max(100).optional().nullable(),
+extraImageSource: z
+  .enum(["BARCODE", "EXTERNAL"])
+  .optional()
+  .nullable(),
 
-  extraImageLocation: z
-    .string()
-    .max(100)
-    .optional()
-    .nullable(),
+extraImageCode: z
+  .string()
+  .max(100)
+  .optional()
+  .nullable(),
+
+extraImageLocation: z
+  .string()
+  .max(100)
+  .optional()
+  .nullable(),
+
+
 
   /*
   |--------------------------------------------------------------------------

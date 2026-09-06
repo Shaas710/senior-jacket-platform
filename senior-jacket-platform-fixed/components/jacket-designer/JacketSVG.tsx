@@ -131,6 +131,43 @@ function SideView({ colors, mirrored }: { colors: PartColorMap; mirrored: boolea
     </g>
   );
 }
+function ZoneHint({
+  code,
+  x,
+  y,
+  w,
+  h,
+  onClick,
+  active,
+}: {
+  code: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  onClick?: (code: string) => void;
+  active?: boolean;
+}) {
+  return (
+    <g
+      onClick={() => onClick?.(code)}
+      style={{ cursor: onClick ? "pointer" : "default" }}
+    >
+      <rect
+        x={x}
+        y={y}
+        width={w}
+        height={h}
+        rx={6}
+        fill="none"
+        stroke={active ? "#2563eb" : "#888"}
+        strokeWidth={active ? 2 : 1}
+        strokeDasharray="5 4"
+        opacity={active ? 1 : 0.7}
+      />
+    </g>
+  );
+}
 
 function InsideView({ colors, onZoneClick, activeZoneCode }: { colors: PartColorMap; onZoneClick?: (c: string) => void; activeZoneCode?: string | null }) {
   return (

@@ -42,16 +42,18 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   await db.order.update({
     where: { id },
     data: {
-      size: {
-        "S": Size.S,
-        "M": Size.M,
-        "L": Size.L,
-        "XL": Size.XL,
-        "XXL": Size.XXL,
-        "3XL": Size.XL3,
-        "4XL": Size.XL4,
-        "5XL": Size.XL5,
-      }[data.size],
+     size: data.size
+  ? {
+      "S": Size.S,
+      "M": Size.M,
+      "L": Size.L,
+      "XL": Size.XL,
+      "XXL": Size.XXL,
+      "3XL": Size.XL3,
+      "4XL": Size.XL4,
+      "5XL": Size.XL5,
+    }[data.size]
+  : undefined,
       buttonStyleId: data.buttonStyleId,
       printedName: data.printedName,
       nickname: data.nickname,
