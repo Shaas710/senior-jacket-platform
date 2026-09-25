@@ -1,0 +1,5 @@
+ALTER TABLE "Order" ADD COLUMN "basePrice" DOUBLE PRECISION NOT NULL DEFAULT 0;
+ALTER TABLE "Order" ADD COLUMN "additionalPrice" DOUBLE PRECISION NOT NULL DEFAULT 0;
+ALTER TABLE "Order" ADD COLUMN "submissionData" JSONB;
+
+UPDATE "Order" SET "basePrice" = "totalPrice" WHERE "basePrice" = 0;

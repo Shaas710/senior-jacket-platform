@@ -1,0 +1,278 @@
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Student {
+  id            String  @id @default(cuid())
+  fullName      String
+  grade         String
+  section       String
+  phone         String
+  email         String?
+  studentNumber String?
+  gender        Gender?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  orders Order[]
+
+  @@index([fullName])
+  @@index([phone])
+}
+
+model JacketDesign {
+  id           String  @id @default(cuid())
+  name         String
+  nameAr       String
+  description  String?
+  basePrice    Float   @default(55.0)
+  thumbnailUrl String?
+  isActive     Boolean @default(true)
+  sortOrder    Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  parts      DesignPart[]
+  printZones PrintZone[]
+  orders     Order[]
+
+  @@index([isActive, sortOrder])
+}
+
+model DesignPart {
+  id       String       @id @default(cuid())
+  designId String
+  design   JacketDesign @relation(fields: [designId], references: [id], onDelete: Cascade)
+
+  code           PartCode
+  label          String
+  labelAr        String
+  svgSelector    String
+  supportsFabric Boolean  @default(true)
+  sortOrder      Int      @default(0)
+
+  selections OrderPartSelection[]
+
+  @@unique([designId, code])
+}
+
+enum PartCode {
+  BODY
+  SLEEVE
+  CAP
+  POCKET
+  ZIPPER
+  BUTTONS
+  INSIDE
+}
+
+model Fabric {
+  id     String @id @default(cuid())
+  name   String
+  nameAr String
+  code   String @unique
+
+  selections OrderPartSelection[]
+}
+
+model Color {
+  id     String  @id @default(cuid())
+  hex    String  @unique
+  name   String?
+  nameAr String?
+
+  selections OrderPartSelection[]
+}
+
+model ButtonStyle {
+  id        String  @id @default(cuid())
+  name      String
+  nameAr    String
+  imageUrl  String?
+  sortOrder Int     @default(0)
+
+  orders Order[]
+}
+
+model PrintZone {
+  id       String       @id @default(cuid())
+  designId String
+  design   JacketDesign @relation(fields: [designId], references: [id], onDelete: Cascade)
+
+  code    String
+  label   String
+  labelAr String
+
+  view   JacketView
+  x      Float
+  y      Float
+  width  Float
+  height Float
+
+  sortOrder Int @default(0)
+
+  elements PrintElement[]
+}
+
+enum JacketView {
+  FRONT
+  BACK
+  LEFT
+  RIGHT
+  INSIDE
+}
+
+model OrderPartSelection {
+  id      String @id @default(cuid())
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  partId String
+  part   DesignPart @relation(fields: [partId], references: [id])
+
+  fabricId String?
+  fabric   Fabric? @relation(fields: [fabricId], references: [id])
+
+  colorId String?
+  color   Color?  @relation(fields: [colorId], references: [id])
+
+  @@unique([orderId, partId])
+}
+
+model PrintElement {
+  id      String @id @default(cuid())
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  printZoneId String
+  printZone   PrintZone @relation(fields: [printZoneId], references: [id])
+
+  type        ElementType
+  text        String?
+  letterStyle LetterStyle?
+  fontFamily  String?
+  fontSize    Int?
+  fillColor   String?
+  strokeColor String?
+  align       TextAlign?
+  imageUrl    String?
+  imageSource String? // BARCODE | EXTERNAL
+  imageCode   String?
+
+  createdAt DateTime @default(now())
+}
+
+enum ElementType {
+  TEXT
+  LETTER
+  IMAGE
+}
+
+enum LetterStyle {
+  FAMILY
+  ABC
+  ABC_SMALL_CAPS
+}
+
+enum TextAlign {
+  LEFT
+  CENTER
+  RIGHT
+}
+
+model Order {
+  id          String @id @default(cuid())
+  orderNumber String @unique
+
+  studentId String
+  student   Student @relation(fields: [studentId], references: [id])
+
+  designId String
+  design   JacketDesign @relation(fields: [designId], references: [id])
+
+  size   Size
+  gender Gender
+
+  buttonStyleId String?
+  buttonStyle   ButtonStyle? @relation(fields: [buttonStyleId], references: [id])
+
+  printedName       String?
+  printedNameLayout String? // HORIZONTAL | VERTICAL
+  printedNameFont   String?
+  printedSentence   String?
+  printedSentenceFont String?
+  nickname          String? // legacy, hidden from student flow
+  printedNumber     String?
+  remark            String?
+
+  rightSleeveImageUrl String?
+
+  wantsExtraImage    Boolean @default(false)
+  extraImageSource   String? // BARCODE | EXTERNAL
+  extraImageCode     String?
+  extraImageLocation String?
+  extraImageUrl      String? // legacy/nullable; student flow never uploads
+
+  basePrice       Float @default(0)
+  additionalPrice Float @default(0)
+  totalPrice      Float
+
+  // Immutable snapshot of the complete submitted payload + server-derived order data.
+  // This prevents user-entered fields from being lost when the schema/export evolves.
+  submissionData Json?
+
+  status     OrderStatus @default(PENDING)
+
+  finalPreviewUrl String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  partSelections OrderPartSelection[]
+  printElements  PrintElement[]
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([orderNumber])
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum Size {
+  S
+  M
+  L
+  XL
+  XXL
+  XL3 @map("3XL")
+  XL4 @map("4XL")
+  XL5 @map("5XL")
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  IN_PRODUCTION
+  READY
+  DELIVERED
+  CANCELLED
+}
+
+model Admin {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  password  String
+  fullName  String?
+  createdAt DateTime @default(now())
+}

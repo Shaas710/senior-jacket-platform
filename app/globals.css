@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+:root {
+  --color-forest: #1c2b1e;
+  --color-forest-deep: #101a12;
+  --color-burgundy: #7a0e1f;
+  --color-gold: #c9a227;
+  --color-cream: #f5f0e6;
+  --color-ink: #14181a;
+  --color-paper: #fbf9f4;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-tajawal), sans-serif;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-cairo), sans-serif;
+}
+
+.font-data {
+  font-family: var(--font-mono-data), monospace;
+}
+
+/* شارة/رقعة الجاكيت - العنصر المميز المتكرر في الهوية البصرية */
+.patch-stitch {
+  border: 2px dashed rgba(201, 162, 39, 0.55);
+  border-radius: 999px;
+}
+
+.patch-card {
+  position: relative;
+  border-radius: 1.25rem;
+  border: 1px solid rgba(28, 43, 30, 0.12);
+}
+
+.patch-card::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 1rem;
+  border: 1.5px dashed rgba(28, 43, 30, 0.14);
+  pointer-events: none;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+}
+
+::selection {
+  background: var(--color-gold);
+  color: var(--color-forest-deep);
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fade-up {
+  animation: fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up {
+    animation: none;
+  }
+}
