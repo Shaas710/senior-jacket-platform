@@ -1,4 +1,4 @@
 export const EXTERNAL_IMAGE_PHONE =
   process.env.NEXT_PUBLIC_EXTERNAL_IMAGE_PHONE ||
   process.env.EXTERNAL_IMAGE_PHONE ||
-  "0790267016";
+  "+962790267016";
